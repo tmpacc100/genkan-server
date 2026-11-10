@@ -1,0 +1,91 @@
+{
+ "id": "post_registered",
+ "title": "郵便局（書留）",
+ "plate": "day",
+ "cast": {
+  "v": {
+   "voice": "com.apple.eloquence.ja-JP.Shelley",
+   "stills": {
+    "door": "courier_post_door"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.8,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "郵便局です。書留のお届けで、サインをお願いします。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "すぐ参ります"
+     ],
+     "from": "owner",
+     "then": [
+      {
+       "say": "はい、お待ちしています。",
+       "by": "v"
+      },
+      {
+       "wait": 6.0
+      }
+     ]
+    },
+    {
+     "heard": [
+      "不在票"
+     ],
+     "then": [
+      {
+       "waitSilence": 600,
+       "timeout": 10
+      },
+      {
+       "say": "承知しました。不在票を入れておきます。",
+       "by": "v"
+      }
+     ]
+    }
+   ],
+   "within": 45
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "plate",
+   "fade": 0.8
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 6.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

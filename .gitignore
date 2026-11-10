@@ -1,0 +1,31 @@
+# Build outputs
+.build/
+.swiftpm/
+build/
+DerivedData/
+
+# Runtime state of the home server (database, faces, clips, secrets). Never commit it.
+var/
+var-*/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Your own settings (copied from config/genkan.live.example.json)
+config/genkan.live.json
+
+# Downloaded third-party binaries (tools/fetch-go2rtc.sh)
+vendor/bin/
+
+# Secrets
+*.p8
+.env
+.env.*
+
+# Python sidecar
+sidecar/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+.DS_Store

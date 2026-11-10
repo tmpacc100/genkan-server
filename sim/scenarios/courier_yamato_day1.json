@@ -1,0 +1,89 @@
+{
+ "id": "courier_yamato_day1",
+ "title": "ヤマトの配達員（1回目・夕方）",
+ "plate": "evening",
+ "cast": {
+  "v": {
+   "voice": "com.apple.voice.enhanced.ja-JP.Otoya",
+   "stills": {
+    "door": "courier_yamato_door_evening"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.8,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "ヤマト運輸です。お荷物のお届けです。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "置き配",
+      "玄関前"
+     ],
+     "then": [
+      {
+       "waitSilence": 600,
+       "timeout": 10
+      },
+      {
+       "say": "はい、玄関前に置いておきますね。",
+       "by": "v"
+      }
+     ]
+    }
+   ],
+   "within": 30
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "ありがとう",
+      "気をつけ"
+     ],
+     "then": []
+    }
+   ],
+   "within": 40
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "plate",
+   "fade": 0.8
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 6.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

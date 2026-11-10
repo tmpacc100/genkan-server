@@ -1,0 +1,193 @@
+{
+ "model": "black-forest-labs/FLUX.2-klein-4B via mflux 0.24.0 (Flux2KleinEdit, 8-bit quantized, 4 steps, guidance 1.0)",
+ "license": "Apache-2.0 (model); generated images contain only synthetic people",
+ "generated": "2026-11-09 on a Mac (Apple silicon)",
+ "seedImages": {
+  "plate_day": {
+   "prompt": "Photo taken by a video doorbell camera mounted beside the front door of a modern Japanese house, wide-angle lens with slight barrel distortion, looking outward at the entrance porch: grey stone tiles, two steps, a potted olive plant, a low concrete wall and a quiet residential street beyond. Empty, nobody there. Overcast daylight, realistic security camera image, slightly soft focus, natural colors.",
+   "seed": 11
+  },
+  "courier_yamato_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 21,
+   "prompt": "Keep the exact same doorbell camera view, porch, door, plant, wall and street. Add a Japanese delivery man in his thirties wearing a forest-green work polo shirt and a green cap, standing on the grey stone porch about one meter in front of the camera, holding a cardboard parcel with both hands at chest height, looking straight at the camera with a polite expression, face clearly visible and sharp, lighting consistent with the overcast scene."
+  }
+ },
+ "images": {
+  "courier_post_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 61,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add a Japanese mail carrier woman in her forties wearing a navy blue uniform jacket and a grey cap, holding a white registered-mail envelope and a small handheld terminal, standing on the porch one meter from the camera, looking at the camera, face clearly visible and sharp, realistic security camera photo."
+  },
+  "courier_sagawa_approach": {
+   "refs": [
+    "plate_day",
+    "courier_sagawa_door"
+   ],
+   "seed": 52,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. The same young delivery man from image 2 (same face, light-blue and white striped shirt, navy cap) is walking in from the street toward the door, about four meters from the camera, carrying the flat parcel, full body visible."
+  },
+  "courier_sagawa_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 51,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add a young Japanese delivery man in his twenties wearing a light-blue and white vertically striped short-sleeve shirt and a navy cap, standing on the porch about one meter from the camera, holding a flat cardboard parcel and a handheld scanner, looking at the camera, face clearly visible and sharp, realistic security camera photo."
+  },
+  "courier_sagawa_leave": {
+   "refs": [
+    "plate_day",
+    "courier_sagawa_door"
+   ],
+   "seed": 53,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. The same young delivery man from image 2 (light-blue and white striped shirt, navy cap) is walking away toward the street, seen from behind, still carrying the flat parcel, about three meters away."
+  },
+  "courier_yamato_approach": {
+   "refs": [
+    "plate_day",
+    "courier_yamato_door"
+   ],
+   "seed": 41,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. The same delivery man from image 2 (same face, forest-green polo shirt, green cap) is walking in from the street toward the door, about four meters from the camera near the low wall, carrying the same cardboard parcel, full body visible, natural walking pose."
+  },
+  "courier_yamato_door_evening": {
+   "refs": [
+    "plate_evening",
+    "courier_yamato_door"
+   ],
+   "seed": 44,
+   "prompt": "Keep the exact same evening doorbell camera view from image 1 with the warm porch light: same porch, door, olive plant, wall and street, same fisheye lens. The same delivery man from image 2 (same face, forest-green polo shirt, green cap) stands on the porch about one meter from the camera holding a small flat parcel, looking at the camera, face clearly visible and sharp, realistic security camera photo, lit by the porch light."
+  },
+  "courier_yamato_leave": {
+   "refs": [
+    "plate_day",
+    "courier_yamato_door"
+   ],
+   "seed": 45,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. The same delivery man from image 2 (forest-green polo shirt, green cap) is walking away from the door toward the street, seen from behind, hands empty, about three meters away. The closed, taped cardboard parcel box from image 2 now sits upright on the stone porch just in front of the door."
+  },
+  "family_mother_door": {
+   "refs": [
+    "plate_evening"
+   ],
+   "seed": 71,
+   "prompt": "Keep the exact same evening doorbell camera view from image 1 with the warm porch light: same porch, door, olive plant, wall and street, same fisheye lens. Add a Japanese woman in her late thirties with a short bob haircut, wearing a beige trench coat, with a shoulder bag and a grocery bag, standing on the porch one meter from the camera in the warm porch light, smiling, looking at the camera, face clearly visible and sharp, realistic security camera photo."
+  },
+  "family_mother_portrait": {
+   "refs": [
+    "ref_family_mother_door_crop"
+   ],
+   "seed": 73,
+   "prompt": "A casual smartphone portrait photo of the same Japanese woman from image 1. Keep her exact face, eyes, Japanese features and short dark bob haircut. Indoors in a bright living room, head and shoulders, wearing a white knit sweater, smiling at the camera, soft daylight from a window, natural skin texture."
+  },
+  "family_son_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 81,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add a Japanese boy about nine years old wearing a yellow safety cap and a red randoseru school backpack, standing on the porch one meter from the camera, smiling, looking at the camera, face clearly visible and sharp, realistic security camera photo."
+  },
+  "family_son_portrait": {
+   "refs": [
+    "ref_family_son_door_crop"
+   ],
+   "seed": 83,
+   "prompt": "A casual smartphone photo of the same Japanese boy from image 1. Keep his exact face, eyes, eyebrows, Japanese features and short black hair. He sits at a dining table at home, head and shoulders, no cap and no backpack, wearing a plain navy t-shirt, grinning at the camera, warm indoor light, natural skin texture."
+  },
+  "kid_prank_run": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 131,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. A single Japanese elementary-school boy in a white t-shirt and shorts is running away from the door toward the street, seen from behind, slightly motion blurred, about two meters from the camera, mid-stride. Only one person."
+  },
+  "neighbor_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 101,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add an elderly Japanese woman in her seventies with short grey hair, wearing a lavender cardigan, holding a clipboard-style neighborhood notice board, standing on the porch one meter from the camera, friendly smile, looking at the camera, face clearly visible and sharp, realistic security camera photo."
+  },
+  "parcel_porch_day": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 43,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Nobody there. A medium cardboard parcel box sits on the grey stone porch just in front of the door."
+  },
+  "plate_evening": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 31,
+   "prompt": "Same doorbell camera view and composition, but at dusk in late autumn around 6 pm: deep blue sky, street lights on, the ceiling light above the door is on and casts warm light on the stone porch, windows across the street glowing. Nobody there. Realistic security camera photo."
+  },
+  "police_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 141,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add a single Japanese police officer in the standard light-blue shirt uniform with a navy cap and a small notebook, standing on the porch one meter from the camera, serious but polite expression, looking at the camera, face clearly visible and sharp, realistic security camera photo. Only one person."
+  },
+  "sales_approach": {
+   "refs": [
+    "plate_day",
+    "sales_door"
+   ],
+   "seed": 92,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. The same salesman from image 2 (same face, dark navy suit, lanyard) is walking in from the street toward the door, about four meters from the camera, holding brochures, full body visible."
+  },
+  "sales_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 91,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add a Japanese salesman in his mid forties wearing a dark navy business suit and tie with a lanyard ID card, holding a tablet and a few brochures, standing on the porch one meter from the camera, polite smile, looking at the camera, face clearly visible and sharp, realistic security camera photo."
+  },
+  "sales_leave": {
+   "refs": [
+    "plate_day",
+    "sales_door"
+   ],
+   "seed": 93,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. The same salesman from image 2 (dark navy suit) is walking away toward the street, seen from behind, about three meters away."
+  },
+  "stranger_approach": {
+   "refs": [
+    "plate_day",
+    "stranger_door_day"
+   ],
+   "seed": 123,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. The same single man from image 2 (grey windbreaker, black cap) is clearly visible walking in from the street toward the door, about three meters from the camera, beside the low concrete wall, full body visible, facing the camera. Only one person."
+  },
+  "stranger_door_day": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 121,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add exactly ONE person: a single Japanese man in his fifties with a stubble beard, wearing a grey windbreaker and a black cap, hands in pockets, standing alone on the porch one meter from the camera, neutral expression, looking at the camera, face clearly visible and sharp, realistic security camera photo. Only one person in the whole image."
+  },
+  "stranger_door_evening": {
+   "refs": [
+    "plate_evening",
+    "stranger_door_day"
+   ],
+   "seed": 122,
+   "prompt": "Keep the exact same evening doorbell camera view from image 1 with the warm porch light: same porch, door, olive plant, wall and street, same fisheye lens. The same single man from image 2 (same face, stubble beard, grey windbreaker, black cap) stands alone on the porch one meter from the camera, neutral expression, looking at the camera, face clearly visible and sharp, realistic security camera photo, lit by the porch light. Only one person."
+  },
+  "tourist_door": {
+   "refs": [
+    "plate_day"
+   ],
+   "seed": 151,
+   "prompt": "Keep the exact same doorbell camera view from image 1: same porch, door, olive plant, concrete wall and street, same fisheye lens distortion and lighting. Add a single young European woman tourist with a large backpack, holding a smartphone showing a map, standing on the porch one meter from the camera, friendly but lost expression, looking at the camera, face clearly visible and sharp, realistic security camera photo. Only one person."
+  }
+ },
+ "dropped": [
+  "stranger_approach (the model kept rendering an empty porch)"
+ ]
+}

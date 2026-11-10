@@ -1,0 +1,36 @@
+[project]
+name = "genkan-bcp"
+version = "1.0.0"
+description = "BCP provider for a Reolink D340P/D340W: one reolink_aio Host behind Genkan's device seam"
+requires-python = ">=3.12"
+dependencies = ["reolink-aio==0.22.0"]
+
+[project.scripts]
+bcp-sidecar = "genkan_bcp.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6"]
+
+[tool.uv.sources]
+reolink-aio = { path = "vendor/reolink_aio" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["genkan_bcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["vendor"]
+
+[tool.ruff.lint]
+# The sidecar sits at the device boundary: any failure of a device call is caught, logged by type and
+# reported over BCP, never allowed to take the process (and the speaker) down.
+ignore = ["BLE001"]

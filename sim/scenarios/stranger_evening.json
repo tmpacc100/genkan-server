@@ -1,0 +1,90 @@
+{
+ "id": "stranger_evening",
+ "title": "見知らぬ人（2回目・夕方）",
+ "plate": "evening",
+ "cast": {
+  "v": {
+   "voice": "com.apple.eloquence.ja-JP.Rocko",
+   "stills": {
+    "door": "stranger_door_evening"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.8,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "ご主人はいらっしゃいますか。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "お答えできません"
+     ],
+     "then": []
+    }
+   ],
+   "within": 25
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 10
+  },
+  {
+   "say": "何時頃お帰りになりますか。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "お答えできません",
+      "ご用件"
+     ],
+     "then": []
+    }
+   ],
+   "within": 25
+  },
+  {
+   "wait": 4.0
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "plate",
+   "fade": 0.8
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 6.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

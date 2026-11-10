@@ -1,0 +1,80 @@
+{
+ "id": "stranger_day",
+ "title": "見知らぬ人（道を尋ねる）",
+ "plate": "day",
+ "cast": {
+  "v": {
+   "voice": "com.apple.eloquence.ja-JP.Rocko",
+   "stills": {
+    "door": "stranger_door_day"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.8,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "すみません、この辺りに公民館はありますか。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "お名前",
+      "ご用件",
+      "お伝え"
+     ],
+     "then": []
+    }
+   ],
+   "within": 25
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 10
+  },
+  {
+   "say": "いえ、大丈夫です。ほかで聞いてみます。",
+   "by": "v"
+  },
+  {
+   "wait": 5.0
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "plate",
+   "fade": 0.8
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 6.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

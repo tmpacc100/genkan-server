@@ -1,0 +1,18 @@
+{
+  "known": 0.45,
+  "likely": 0.38,
+  "returning": 0.4,
+  "margin": 0.03,
+  "minFrames": 2,
+  "maxExemplars": 24,
+  "courierExpiryDays": 60,
+  "regularExpiryDays": 180,
+  "strangerExpiryDays": 30,
+  "framesPerVisit": 6,
+  "frameIntervalMs": 600,
+  "likelyStranger": 0.335,
+  "likelyMargin": 0.08,
+  "feedSeconds": 12,
+  "feedFps": 4,
+  "maxSightings": 12
+}

@@ -1,0 +1,45 @@
+{
+ "id": "silent_visitor",
+ "title": "無言で帰る人",
+ "plate": "day",
+ "cast": {
+  "v": {
+   "voice": "com.apple.eloquence.ja-JP.Rocko",
+   "stills": {
+    "door": "kid_prank_run"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.4,
+   "person": true
+  },
+  {
+   "press": true
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "plate",
+   "fade": 0.6
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 30.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

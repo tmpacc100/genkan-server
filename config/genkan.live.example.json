@@ -1,0 +1,19 @@
+{
+  "profile": "live",
+  "varDir": "var-live",
+  "apiHost": "0.0.0.0",
+  "apiPort": 7443,
+  "bonjourName": "玄関番",
+  "doorHost": "CHANGE-ME",
+  "doorUser": "genkan",
+  "doorStream": "channel0_ext.bcs",
+  "go2rtcExternal": true,
+  "bcpSocket": "var-live/run/bcp.sock",
+  "speech": "dictation",
+  "brain": "claude",
+  "testHooks": false,
+  "announce": false,
+  "playoutSeconds": 1.0,
+  "tokens": {},
+  "household": []
+}

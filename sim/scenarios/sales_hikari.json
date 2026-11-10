@@ -1,0 +1,112 @@
+{
+ "id": "sales_hikari",
+ "title": "光回線の営業",
+ "plate": "day",
+ "cast": {
+  "v": {
+   "voice": "com.apple.eloquence.ja-JP.Reed",
+   "stills": {
+    "approach": "sales_approach",
+    "door": "sales_door",
+    "leave": "sales_leave"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.approach",
+   "fade": 0.6,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.7
+  },
+  {
+   "wait": 1.2
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "こんにちは。光回線のご案内で近所を回っております。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "会社名",
+      "ご用件"
+     ],
+     "then": []
+    }
+   ],
+   "within": 20
+  },
+  {
+   "waitSilence": 600,
+   "timeout": 10
+  },
+  {
+   "say": "株式会社ひかりネットと申します。今ならお得なキャンペーン中です。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "お断り",
+      "ご遠慮"
+     ],
+     "then": []
+    }
+   ],
+   "within": 30
+  },
+  {
+   "waitSilence": 800,
+   "timeout": 12
+  },
+  {
+   "say": "わかりました、失礼します。",
+   "by": "v"
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.leave",
+   "fade": 0.6
+  },
+  {
+   "wait": 1.2
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "shot": "plate",
+   "fade": 0.8
+  },
+  {
+   "wait": 6.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

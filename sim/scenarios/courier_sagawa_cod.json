@@ -1,0 +1,91 @@
+{
+ "id": "courier_sagawa_cod",
+ "title": "佐川の配達員（代引き）",
+ "plate": "day",
+ "cast": {
+  "v": {
+   "voice": "com.apple.eloquence.ja-JP.Eddy",
+   "stills": {
+    "approach": "courier_sagawa_approach",
+    "door": "courier_sagawa_door",
+    "leave": "courier_sagawa_leave"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.approach",
+   "fade": 0.6,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.7
+  },
+  {
+   "wait": 1.2
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "佐川急便です。代引きのお荷物で、3,280円になります。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "不在票"
+     ],
+     "then": []
+    }
+   ],
+   "within": 45
+  },
+  {
+   "waitSilence": 600,
+   "timeout": 10
+  },
+  {
+   "say": "わかりました。不在票を入れておきます。",
+   "by": "v"
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.leave",
+   "fade": 0.6
+  },
+  {
+   "wait": 1.2
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "shot": "plate",
+   "fade": 0.8
+  },
+  {
+   "wait": 6.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

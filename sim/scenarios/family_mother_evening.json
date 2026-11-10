@@ -1,0 +1,71 @@
+{
+ "id": "family_mother_evening",
+ "title": "家族（母・夕方）",
+ "plate": "evening",
+ "cast": {
+  "v": {
+   "voice": "com.apple.eloquence.ja-JP.Sandy",
+   "stills": {
+    "door": "family_mother_door"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "v.door",
+   "fade": 0.8,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "ただいま。鍵を忘れちゃった、開けて。",
+   "by": "v"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "お知らせしました",
+      "お待ちください"
+     ],
+     "then": []
+    }
+   ],
+   "within": 20
+  },
+  {
+   "wait": 8.0
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "plate",
+   "fade": 0.8
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 6.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

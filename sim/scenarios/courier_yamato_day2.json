@@ -1,0 +1,152 @@
+{
+ "id": "courier_yamato_day2",
+ "title": "ヤマトの配達員（2回目）",
+ "plate": "day",
+ "cast": {
+  "courier": {
+   "voice": "com.apple.voice.enhanced.ja-JP.Otoya",
+   "stills": {
+    "approach": "courier_yamato_approach",
+    "door": "courier_yamato_door",
+    "leave": "courier_yamato_leave"
+   }
+  }
+ },
+ "steps": [
+  {
+   "wait": 6.0
+  },
+  {
+   "shot": "courier.approach",
+   "fade": 0.6,
+   "person": true
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "shot": "courier.door",
+   "fade": 0.7
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "press": true
+  },
+  {
+   "waitSilence": 700,
+   "timeout": 12
+  },
+  {
+   "say": "ヤマト運輸です。お荷物のお届けに参りました。",
+   "by": "courier"
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "置き配",
+      "玄関前"
+     ],
+     "from": "butler",
+     "then": [
+      {
+       "listen": [
+        {
+         "heard": [
+          "置いて"
+         ],
+         "from": "owner",
+         "then": [
+          {
+           "waitSilence": 600,
+           "timeout": 10
+          },
+          {
+           "say": "はい、置いておきます。",
+           "by": "courier"
+          }
+         ]
+        }
+       ],
+       "within": 3,
+       "otherwise": [
+        {
+         "waitSilence": 600,
+         "timeout": 10
+        },
+        {
+         "say": "はい、玄関前に置いておきますね。",
+         "by": "courier"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heard": [
+      "置いて"
+     ],
+     "from": "owner",
+     "then": [
+      {
+       "waitSilence": 600,
+       "timeout": 10
+      },
+      {
+       "say": "はい、置いておきます。",
+       "by": "courier"
+      }
+     ]
+    }
+   ],
+   "within": 40,
+   "otherwise": [
+    {
+     "say": "では、不在票を入れておきますね。",
+     "by": "courier"
+    }
+   ]
+  },
+  {
+   "listen": [
+    {
+     "heard": [
+      "ありがとう",
+      "気をつけ",
+      "失礼"
+     ],
+     "then": []
+    }
+   ],
+   "within": 40
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "courier.leave",
+   "fade": 0.6
+  },
+  {
+   "wait": 1.2
+  },
+  {
+   "person": false
+  },
+  {
+   "wait": 2.0
+  },
+  {
+   "shot": "parcel",
+   "fade": 0.8
+  },
+  {
+   "wait": 8.0
+  },
+  {
+   "end": true
+  }
+ ]
+}

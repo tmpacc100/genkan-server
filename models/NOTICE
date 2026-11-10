@@ -1,0 +1,11 @@
+SFace_fp16.mlpackage
+
+A Core ML (float16) conversion of the SFace face-recognition model
+"face_recognition_sface_2021dec.onnx" from the OpenCV Model Zoo
+(https://github.com/opencv/opencv_zoo, models/face_recognition_sface).
+
+SFace: Sigmoid-Constrained Hypersphere Loss for Robust Face Recognition
+(Zhong, Deng, Hu, Zhao, Li, Huang; IEEE Transactions on Image Processing, 2021).
+
+Licensed under the Apache License, Version 2.0 (see LICENSE-APACHE-2.0.txt in this folder).
+Modification: converted from ONNX to Core ML with weights stored as float16. No retraining.
