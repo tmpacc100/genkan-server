@@ -68,7 +68,7 @@ chmod 600 ~/.config/anthropic/api_key
 ## 3. インストール
 
 ```sh
-git clone <このリポジトリの URL> genkan-server
+git clone https://github.com/tmpacc100/genkan-server.git genkan-server
 cd genkan-server
 tools/fetch-go2rtc.sh                     # 映像中継ソフト go2rtc を取得（ハッシュ検証つき）
 tools/check-env.sh                        # 必要なものがそろっているか確認
