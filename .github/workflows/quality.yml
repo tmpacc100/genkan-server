@@ -1,0 +1,115 @@
+# Quality gate (ci-kit, https://github.com/tmpacc100/ci-kit). Do not edit the routing here; update ci-kit and
+# re-run its enroll.sh. Project-specific checks go in tools/ci.sh (run instead of the default gate when present).
+#
+# Machines, in order: the M1 (label ci-m1), GitHub-hosted runners when the M1 is down or crowded (and free minutes
+# are left), then the M5 (ci-m5, the user's working Mac) as the last resort. The Windows PC is not used. A watchdog on
+# the M1 / M5 re-dispatches runs that never started or are stuck on a dead machine; when nothing can take a run it
+# waits on the M1 and is re-routed in that same order until a machine takes it (it never gives up).
+#   route   any of this repo's self-hosted runners (label ci-kit), a few seconds: skips a tree that already
+#           passed, else picks a machine (tools/ci_kit/route.sh)
+#   gate    the picked machine: tools/ci_kit/gate.sh (analyze + test + debug builds) or the project's tools/ci.sh
+name: quality
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: where to run
+        type: choice
+        options: [auto, m1, m5, github]
+        default: auto
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    runs-on: [self-hosted, ci-kit]
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      target: ${{ steps.pick.outputs.target }}
+      label: ${{ steps.pick.outputs.label }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/ci_kit
+      - id: pick
+        env:
+          STATUS: ${{ vars.M1_STATUS }}
+          WIN_STATUS: ${{ vars.WIN_STATUS }}
+          M5_STATUS: ${{ vars.M5_STATUS }}
+          M1_QUEUE: ${{ vars.M1_QUEUE }}
+          M5_QUEUE: ${{ vars.M5_QUEUE }}
+          GH_HOSTED: ${{ vars.GH_HOSTED }}
+          FORCE: ${{ inputs.target }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          SELF_RUN: ${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = push ] && url=$(bash tools/ci_kit/already_tested.sh); then
+            # label=none keeps the gate job from starting with an empty runner label, which GitHub reports
+            # as a failed run (every merge to main of an already-tested tree used to show a red X).
+            { echo "target=skip"; echo "label=none"; } >> "$GITHUB_OUTPUT"
+            echo "Skipped: this tree already passed in $url" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          counts=$(bash tools/ci_kit/queue_counts.sh)
+          for kv in $counts; do export "${kv?}"; done
+          target=$(bash tools/ci_kit/route.sh 2>route.log)
+          case $target in m1) label=ci-m1 ;; m5) label=ci-m5 ;; *) label=none ;; esac
+          { echo "target=$target"; echo "label=$label"; } >> "$GITHUB_OUTPUT"
+          { echo "route: **$target** ($counts)"; echo; sed 's/^/    /' route.log; } >> "$GITHUB_STEP_SUMMARY"
+          cat route.log
+
+  gate:
+    needs: route
+    if: needs.route.outputs.label != 'none'
+    name: ${{ needs.route.outputs.target }}
+    runs-on: [self-hosted, '${{ needs.route.outputs.label }}']
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      # pubspec `environment: flutter: x.y.z` pins the SDK; default = the one every machine has cached
+      - id: sdk
+        run: bash tools/ci_kit/sdk_version.sh >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.sdk.outputs.v }}
+      - run: tools/ci_kit/gate.sh ${{ needs.route.outputs.target == 'win' && 'win' || 'mac' }}
+
+  github:
+    needs: route
+    if: needs.route.outputs.target == 'github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - id: sdk
+        run: bash tools/ci_kit/sdk_version.sh >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.sdk.outputs.v }}
+          cache: true
+      - run: tools/ci_kit/gate.sh github

@@ -1,0 +1,2 @@
+# OSV-Scanner exceptions (tools/ci.sh fails on any other known vulnerability). Each entry: id, effectiveUntil, reason.
+# None as of 2026-12-09 (48 packages scanned, 0 known vulnerabilities).
