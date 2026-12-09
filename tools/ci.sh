@@ -44,6 +44,14 @@ echo "== gitleaks (every commit)"
 "$gitleaks" git --no-banner --redact --log-level warn .
 
 if [ "$os" = darwin ]; then
+  # Build with Xcode 27 like the workstation that builds the shipped binary: the M1's default Xcode (26.6) still
+  # serves other projects' CI, and its older SDK fails Swift 6 strict concurrency in GenkanSpeech.
+  if [ -z "${DEVELOPER_DIR:-}" ]; then
+    for x in "$HOME"/Applications/Xcode-27*.app /Applications/Xcode-27*.app; do
+      [ -d "$x" ] && export DEVELOPER_DIR="$x/Contents/Developer"
+    done
+  fi
+  echo "== toolchain: $(swift --version 2>&1 | head -1)"
   echo "== swift test (server)"; (cd server && swift test -q)
   echo "== swift test (GenkanShared)"; (cd Packages/GenkanShared && swift test -q)
 else  # GitHub-hosted fallback is Linux; the packages are macOS 26 only (like ci-kit skips iOS builds there)
