@@ -15,6 +15,7 @@ from typing import Any
 
 from .adapter import DeviceInfo, DoorbellAdapter, TalkBusy, TalkUnsupported
 from .protocol import Decoder, PCMBlock, encode_message
+from .telemetry import span
 
 log = logging.getLogger("bcp-sidecar")
 
@@ -165,7 +166,17 @@ class BCPServer:
 
     # MARK: messages
 
+    # Device round trips worth a span; the rest are cheap bookkeeping.
+    TRACED = frozenset({"talk.open", "talk.reset", "talk.close", "quickReply.play"})
+
     async def _message(self, m: dict[str, Any]) -> None:
+        if m["type"] in self.TRACED:
+            with span("bcp." + m["type"]):
+                await self._handle(m)
+        else:
+            await self._handle(m)
+
+    async def _handle(self, m: dict[str, Any]) -> None:
         t, mid = m["type"], m.get("id")
         if t == "subscribe":
             self._subscribed = True

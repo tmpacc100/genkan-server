@@ -47,6 +47,12 @@ public struct GenkanConfig: Codable, Sendable {
     public var perceptionConfig: String = "config/perception.json"
     /// Turn faces and parcels off entirely (the butler still works on voice alone).
     public var perception: Bool = true
+    /// OpenTelemetry traces of the visit pipeline (OTLP/HTTP), e.g. "http://127.0.0.1:4318" for a collector on
+    /// this Mac. Empty: off. Spans carry stage names, timings, the visit ID and yes/no flags only: never what
+    /// anyone said, names, companies or face labels.
+    public var otlpEndpoint: String = ""
+    /// Pyroscope push address for the doorbell sidecar's CPU profiles (install.sh passes it on). Empty: off.
+    public var pyroscopeAddress: String = ""
 
     public init() {}
 

@@ -1,6 +1,8 @@
 import Foundation
 import GenkanRuntime
 import Hummingbird
+import OTel
+import Tracing
 
 // genkand: the Genkan home server (design §3.2). Usage:
 //   genkand --config config/genkan.sim.json [--root <repo>] [--var <dir>] [--port <n>] [--brain claude|mock|off] [--speech dictation|oracle]
@@ -27,6 +29,24 @@ if let p = value("--go2rtc-api").flatMap(Int.init) { config.go2rtcAPIPort = p }
 if let p = value("--go2rtc-rtsp").flatMap(Int.init) { config.go2rtcRTSPPort = p }
 if let b = value("--bcp") { config.bcpSocket = b }
 if let t = value("--token") { config.tokens[t] = "owner" }
+
+// Traces (config `otlpEndpoint`, off when empty): bootstrapped before the Butler so every span goes out.
+if !config.otlpEndpoint.isEmpty {
+    var otel = OTel.Configuration.default
+    otel.serviceName = "genkand"
+    otel.logs.enabled = false
+    otel.metrics.enabled = false
+    otel.traces.otlpExporter.endpoint = config.otlpEndpoint
+    otel.traces.otlpExporter.protocol = .httpProtobuf
+    do {
+        let tracing = try OTel.makeTracingBackend(configuration: otel)
+        InstrumentationSystem.bootstrap(tracing.factory)
+        Task { try? await tracing.service.run() }
+        FileHandle.standardError.write(Data("genkand: traces to \(config.otlpEndpoint)\n".utf8))
+    } catch {
+        FileHandle.standardError.write(Data("genkand: traces off: \(error)\n".utf8))
+    }
+}
 
 let butler: Butler
 do {

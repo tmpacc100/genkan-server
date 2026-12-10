@@ -17,6 +17,9 @@ let package = Package(
         .package(path: "../Packages/GenkanShared"),
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.0.0"),
         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.20.0"),
+        // Optional traces of the visit pipeline (config `otlpEndpoint`); OTLP/HTTP only, no gRPC stack.
+        .package(url: "https://github.com/apple/swift-distributed-tracing.git", from: "1.1.0"),
+        .package(url: "https://github.com/swift-otel/swift-otel.git", from: "1.6.1", traits: ["OTLPHTTP"]),
     ],
     targets: [
         // Pure logic: the visit reducer, house rules, templates, classifier. Foundation + NaturalLanguage only.
@@ -41,8 +44,12 @@ let package = Package(
             "GenkanMemory", "GenkanNotify", wire,
             .product(name: "Hummingbird", package: "hummingbird"),
             .product(name: "AsyncHTTPClient", package: "async-http-client"),
+            .product(name: "Tracing", package: "swift-distributed-tracing"),
         ], swiftSettings: strict),
-        .executableTarget(name: "genkand", dependencies: ["GenkanRuntime"], swiftSettings: strict),
+        .executableTarget(name: "genkand", dependencies: ["GenkanRuntime",
+                                                         .product(name: "OTel", package: "swift-otel"),
+                                                         .product(name: "Tracing", package: "swift-distributed-tracing")],
+                          swiftSettings: strict),
         .executableTarget(name: "genkanctl", dependencies: ["GenkanRuntime", "GenkanBrain", "GenkanNotify", "GenkanMemory", "GenkanCore", wire], swiftSettings: strict),
         // The simulated D340: scene renderer, audio mixer, ffmpeg publisher, BCP provider, visitor actors.
         .target(name: "SimKit", dependencies: ["GenkanCore", "GenkanDevice", "GenkanMedia", "GenkanSpeech",
