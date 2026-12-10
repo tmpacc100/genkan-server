@@ -14,6 +14,7 @@ import signal
 import stat
 import sys
 
+from . import telemetry
 from .adapter import FakeAdapter, ReolinkAdapter, SetupError
 from .server import BCPServer
 
@@ -55,12 +56,15 @@ def main() -> None:
     p.add_argument("--port", type=int, default=443)
     p.add_argument("--fake", action="store_true")
     p.add_argument("--verbose", action="store_true")
+    p.add_argument("--otlp-endpoint", help="send traces (OTLP/HTTP) to this collector, e.g. http://127.0.0.1:4318")
+    p.add_argument("--pyroscope", help="send CPU profiles to this Pyroscope address, e.g. http://127.0.0.1:4040")
     args = p.parse_args()
     if not args.fake and not (args.host and args.password_file):
         p.error("--host and --password-file are required unless --fake")
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     # reolink_aio logs request bodies at DEBUG; never let credentials reach the log.
     logging.getLogger("reolink_aio").setLevel(logging.INFO)
+    telemetry.setup(args.otlp_endpoint, args.pyroscope)
     sys.exit(asyncio.run(run(args)))
 
 

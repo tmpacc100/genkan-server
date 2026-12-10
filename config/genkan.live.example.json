@@ -15,5 +15,7 @@
   "announce": false,
   "playoutSeconds": 1.0,
   "tokens": {},
-  "household": []
+  "household": [],
+  "otlpEndpoint": "",
+  "pyroscopeAddress": ""
 }

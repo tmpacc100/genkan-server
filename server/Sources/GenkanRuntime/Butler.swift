@@ -9,6 +9,7 @@ import GenkanNotify
 import GenkanPerception
 import GenkanSpeech
 import GenkanWire
+import Tracing
 
 /// Runs async work strictly in submission order (persistence, event fan-out, rendering).
 final class SerialTasks: @unchecked Sendable {
@@ -52,6 +53,8 @@ public actor Butler {
     private var brainTasks: [Task<Void, Never>] = []
     private var commandResults: [String: CommandResult] = [:]
     private var lastEndedId: VisitID?
+    /// Root span of the visit in progress (a no-op span unless genkand bootstrapped tracing; see VisitTrace).
+    private var visitSpan: (any Span)?
     private var renderGeneration = 0
     private var monitors: [UUID: AsyncStream<Data>.Continuation] = [:]
     private var ownerClips: [String: [Int16]] = [:]
@@ -412,6 +415,7 @@ public actor Butler {
         let store = self.store, now = clock.now, mono = clock.monotonicNanos
         for h in hops {
             log("ledger \(visitId): \(h.name) \(h.ms) ms")
+            VisitTrace.hop(h, parent: visitSpan)
             guard let body = try? String(decoding: JSONEncoder().encode(h), as: UTF8.self) else { continue }
             persistQ.enqueue { try? await store.appendEvent(visitId: visitId, mono: mono, wall: now, kind: "ledger", body: body) }
         }
@@ -561,9 +565,13 @@ public actor Butler {
             }
         }
         let earlyHandler = early
+        let parent = VisitTrace.context(visitSpan)
         let task = Task { [weak self] in
             do {
-                let d = try await brain.decide(req, rules: rules, early: earlyHandler)
+                let d = try await withSpan("brain.turn", context: parent, ofKind: .client) { span in
+                    span.attributes["genkan.shadow"] = req.shadow
+                    return try await brain.decide(req, rules: rules, early: earlyHandler)
+                }
                 guard !Task.isCancelled else { return }
                 await self?.input(.brain(req.shadow ? .facts(turn: req.turn, d.facts) : .decision(turn: req.turn, d)))
             } catch {
@@ -576,6 +584,8 @@ public actor Butler {
     }
 
     private func visitStarted(_ id: VisitID) {
+        visitSpan?.end()
+        visitSpan = VisitTrace.start(id)
         clips.start(visitId: id)
         setBusyMarker(true)
         ledger.visitStarted(at: Double(DispatchTime.now().uptimeNanoseconds) / 1e9)
@@ -606,15 +616,21 @@ public actor Butler {
         let store = self.store, hub = self.hub, brain = self.brain, perception = self.perception
         let transcript = lastTranscript
         let dto = Self.dto(snap, simulated: simulated, degraded: degraded)
+        let span = visitSpan
+        visitSpan = nil
+        let parent = VisitTrace.context(span)
         closeQ.enqueue {
-            let face = await perception.endVisit(snap)
+            defer { span?.end() }
+            let face = await withSpan("perception.end_visit", context: parent) { _ in await perception.endVisit(snap) }
             try? await store.setIdentity(snap.id, identityId: face.identityId, label: face.label)
             if let p = snap.parcelLeft { try? await store.setParcel(snap.id, p) }
             // Claude sees the neutral line, never face-derived labels; the stored summary is reused in later
             // Claude requests (search), so its fallback is neutral too.
             let neutral = BrainText.line(snap)
             var summary = neutral
-            if brain.available, let s = try? await brain.summarize(transcript: transcript, quietLine: neutral, visitId: snap.id) {
+            if brain.available, let s = try? await withSpan("brain.summarize", context: parent, ofKind: .client, { _ in
+                try await brain.summarize(transcript: transcript, quietLine: neutral, visitId: snap.id)
+            }) {
                 summary = s.summary
             }
             try? await store.setSummary(snap.id, summary)

@@ -55,6 +55,9 @@ cfg() { /usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))
 DOOR_HOST=$(cfg doorHost "")
 DOOR_USER=$(cfg doorUser admin)
 API_PORT=$(cfg apiPort 7443)
+# Optional telemetry for the sidecar (genkand reads otlpEndpoint itself); empty = off.
+OTLP=$(cfg otlpEndpoint "")
+PYRO=$(cfg pyroscopeAddress "")
 if [ -z "$DOOR_HOST" ] || [ "$DOOR_HOST" = CHANGE-ME ]; then
   echo "Set the doorbell's IP address first: DOOR_HOST=<ip> tools/install.sh  (or edit doorHost in $CONF)" >&2
   exit 1
@@ -144,7 +147,10 @@ s() { for a in "$@"; do printf '<string>%s</string>' "$(printf '%s' "$a" | /usr/
 # blocks LAN connections from background user processes until someone clicks "Allow" on the Mac's screen;
 # root daemons are exempt. Installing or restarting them needs sudo (install-daemons.sh).
 DAEMON_KEYS="  <key>KeepAlive</key><true/>"
-plist "$G/launchd/id.genkan.sidecar.plist" id.genkan.sidecar "$(s "$G/sidecar/.venv/bin/bcp-sidecar" --socket "$G/var-live/run/bcp.sock" --host "$DOOR_HOST" --user "$DOOR_USER" --password-file "$S/door")" "$DAEMON_KEYS"
+SIDECAR_ARGS=("$G/sidecar/.venv/bin/bcp-sidecar" --socket "$G/var-live/run/bcp.sock" --host "$DOOR_HOST" --user "$DOOR_USER" --password-file "$S/door")
+[ -n "$OTLP" ] && SIDECAR_ARGS+=(--otlp-endpoint "$OTLP")
+[ -n "$PYRO" ] && SIDECAR_ARGS+=(--pyroscope "$PYRO")
+plist "$G/launchd/id.genkan.sidecar.plist" id.genkan.sidecar "$(s "${SIDECAR_ARGS[@]}")" "$DAEMON_KEYS"
 # go2rtc logs the doorbell's FLV URL, password included, on pull errors: mask it before it reaches the log.
 REDACT='s/password=[^[:space:]\\"]*/password=***/g'
 plist "$G/launchd/id.genkan.go2rtc.plist" id.genkan.go2rtc "$(s /bin/sh -c "\"$G/vendor/bin/go2rtc\" -config \"$G/var-live/run/go2rtc.yaml\" 2>&1 | /usr/bin/sed -l -E '$REDACT'")" "$DAEMON_KEYS"
