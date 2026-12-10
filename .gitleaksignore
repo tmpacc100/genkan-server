@@ -1,0 +1,3 @@
+# gitleaks false positives, reviewed 2026-12-09 (fingerprint = commit:file:rule:line):
+# APNs.swift: a property declaration of a private-key type, no key material
+627dc4b3f761fbd1b1d7ab768bf20d89ae0aa72a:server/Sources/GenkanNotify/APNs.swift:generic-api-key:15

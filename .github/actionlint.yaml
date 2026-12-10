@@ -1,0 +1,2 @@
+self-hosted-runner:
+  labels: [ci-kit, ci-m1, ci-win, ci-m5]

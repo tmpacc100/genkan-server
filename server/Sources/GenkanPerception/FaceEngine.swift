@@ -30,24 +30,33 @@ public final class FaceEngine: @unchecked Sendable {
                                       CGPoint(x: 56.0252, y: 71.7366), CGPoint(x: 41.5493, y: 92.3655),
                                       CGPoint(x: 70.7299, y: 92.2041)]
 
-    /// Loads the model, compiling `models/SFace_fp16.mlpackage` once into `cacheDir`.
+    /// Loads the model, compiling `models/SFace_fp16.mlpackage` once into `cacheDir`. A cached copy that no
+    /// longer loads (macOS prunes files in the temp folder one by one after 3 days, leaving a partial
+    /// `.mlmodelc`) is compiled again.
     public init(package: URL, cacheDir: URL) throws {
         let compiled = cacheDir.appending(path: "SFace_fp16.mlmodelc")
-        let fm = FileManager.default
-        if !fm.fileExists(atPath: compiled.path) {
-            guard fm.fileExists(atPath: package.path) else { throw FaceEngineError.modelMissing(package.path) }
-            try fm.createDirectory(at: cacheDir, withIntermediateDirectories: true)
-            let tmp = try MLModel.compileModel(at: package)
-            try? fm.removeItem(at: compiled)
-            try fm.moveItem(at: tmp, to: compiled)
-        }
         let cfg = MLModelConfiguration()
         cfg.computeUnits = .all
-        model = try MLModel(contentsOf: compiled, configuration: cfg)
+        if FileManager.default.fileExists(atPath: compiled.path),
+           let cached = try? MLModel(contentsOf: compiled, configuration: cfg) {
+            model = cached
+        } else {
+            try Self.compile(package, to: compiled)
+            model = try MLModel(contentsOf: compiled, configuration: cfg)
+        }
         guard let c = model.modelDescription.inputDescriptionsByName["image"]?.imageConstraint else {
             throw FaceEngineError.compileFailed("no image input")
         }
         constraint = c
+    }
+
+    static func compile(_ package: URL, to compiled: URL) throws {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: package.path) else { throw FaceEngineError.modelMissing(package.path) }
+        try fm.createDirectory(at: compiled.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let tmp = try MLModel.compileModel(at: package)
+        try? fm.removeItem(at: compiled)
+        try fm.moveItem(at: tmp, to: compiled)
     }
 
     public static func decode(_ data: Data) -> CGImage? {
@@ -65,10 +74,12 @@ public final class FaceEngine: @unchecked Sendable {
         let w = Double(image.width)
         var chip: CGImage?, points: [CGPoint]?
         var faceWidth = 0.0
+        var found: (image: CGImage, face: FaceObservation, minWidth: Double)?
         if let faces = try? await DetectFaceRectanglesRequest().perform(on: image),
            let face = faces.max(by: { $0.boundingBox.width < $1.boundingBox.width }) {
             let box = face.boundingBox.cgRect
             faceWidth = box.width * w
+            found = (image, face, minFaceWidth)
             if faceWidth >= minFaceWidth, let c = Self.chip(image, box: box), let p = await Self.fivePoints(c) {
                 chip = c
                 points = p
@@ -81,10 +92,21 @@ public final class FaceEngine: @unchecked Sendable {
            let face = faces.max(by: { $0.boundingBox.width < $1.boundingBox.width }) {
             let box = face.boundingBox.cgRect
             faceWidth = box.width * head.sourceWidth
+            found = (head.image, face, minFaceWidth * 0.75)
             if faceWidth >= minFaceWidth * 0.75, let c = Self.chip(head.image, box: box), let p = await Self.fivePoints(c) {
                 chip = c
                 points = p
             }
+        }
+        // Last resort: the landmark pass on the chip detects the face again, and for a dim face only ~30 px wide
+        // that re-detection depends on the chip (an M1 finds nothing on the evening test frame, an M5 does).
+        // Take the landmarks on the frame the face was found in, given that face, and map them into the chip.
+        if chip == nil, let found, faceWidth >= found.minWidth,
+           let rect = Self.chipRect(found.image, box: found.face.boundingBox.cgRect),
+           let c = Self.chip(found.image, rect: rect),
+           let p = await Self.fivePoints(found.image, face: found.face, into: rect, chipSize: Double(c.width)) {
+            chip = c
+            points = p
         }
         guard let chip, let points else { return nil }
         guard let aligned = Self.align(chip, points) else { return nil }
@@ -129,13 +151,23 @@ public final class FaceEngine: @unchecked Sendable {
     /// Crop 2.2× the face box (square, top-left origin) and resample to 400×400 so landmarks work on
     /// the 60–80 px faces a doorbell frame contains.
     static func chip(_ image: CGImage, box: CGRect) -> CGImage? {
+        guard let rect = chipRect(image, box: box) else { return nil }
+        return chip(image, rect: rect)
+    }
+
+    /// The chip's source rectangle in image pixels (top-left origin), or nil when it falls outside the image.
+    static func chipRect(_ image: CGImage, box: CGRect) -> CGRect? {
         let w = Double(image.width), h = Double(image.height)
         let cx = (box.origin.x + box.width / 2) * w
         let cy = (1 - (box.origin.y + box.height / 2)) * h
         let side = max(box.width * w, box.height * h) * 2.2
         let rect = CGRect(x: cx - side / 2, y: cy - side / 2, width: side, height: side).integral
             .intersection(CGRect(x: 0, y: 0, width: w, height: h))
-        guard !rect.isEmpty, let crop = image.cropping(to: rect) else { return nil }
+        return rect.isEmpty ? nil : rect
+    }
+
+    static func chip(_ image: CGImage, rect: CGRect) -> CGImage? {
+        guard let crop = image.cropping(to: rect) else { return nil }
         return render(crop, size: 400)
     }
 
@@ -151,7 +183,21 @@ public final class FaceEngine: @unchecked Sendable {
     static func fivePoints(_ image: CGImage) async -> [CGPoint]? {
         guard let faces = try? await DetectFaceLandmarksRequest().perform(on: image),
               let f = faces.max(by: { $0.boundingBox.width < $1.boundingBox.width }), let lm = f.landmarks else { return nil }
-        let size = CGSize(width: image.width, height: image.height)
+        return fivePoints(lm, size: CGSize(width: image.width, height: image.height))
+    }
+
+    /// The same five points for a face already found in `image`, mapped from `rect` (image pixels, top-left
+    /// origin) into a `chipSize`-pixel square chip cut from that rectangle.
+    static func fivePoints(_ image: CGImage, face: FaceObservation, into rect: CGRect, chipSize: Double) async -> [CGPoint]? {
+        var request = DetectFaceLandmarksRequest()
+        request.inputFaceObservations = [face]
+        guard let f = try? await request.perform(on: image).first, let lm = f.landmarks,
+              let p = fivePoints(lm, size: CGSize(width: image.width, height: image.height)) else { return nil }
+        let sx = chipSize / rect.width, sy = chipSize / rect.height
+        return p.map { CGPoint(x: ($0.x - rect.minX) * sx, y: ($0.y - rect.minY) * sy) }
+    }
+
+    static func fivePoints(_ lm: FaceObservation.Landmarks2D, size: CGSize) -> [CGPoint]? {
         guard let p1 = lm.leftPupil.pointsInImageCoordinates(size, origin: .upperLeft).first,
               let p2 = lm.rightPupil.pointsInImageCoordinates(size, origin: .upperLeft).first else { return nil }
         let eyes = [p1, p2].sorted { $0.x < $1.x }
