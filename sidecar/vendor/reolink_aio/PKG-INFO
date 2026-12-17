@@ -23,7 +23,6 @@ Description-Content-Type: text/markdown
 License-File: LICENSE
 Requires-Dist: aiohttp
 Requires-Dist: aiortsp
-Requires-Dist: orjson
 Requires-Dist: pycryptodomex
 Requires-Dist: typing_extensions
 Dynamic: author
