@@ -7,4 +7,7 @@
 - One hunk did not apply verbatim: 0.22.0 has no `media_decoder` import, so
   `from .audio import TalkSession, bcmedia_adpcm_frame` was added after `from . import xmls` by hand.
 - `tests/test_contract.py` fails if any private attribute or PR #219 method the sidecar relies on drifts (design §4.6, E12).
+- orjson removed (2026-12-18): 3.13.0, its last release, has four advisories with no fix (PYSEC-2026-4403..4406).
+  `reolink_aio/_json.py` gives the same three names (`dumps` -> compact UTF-8 bytes, `loads`, `JSONDecodeError`)
+  from the standard library; `api.py` and `baichuan/baichuan.py` import from it; orjson dropped from setup.py / PKG-INFO.
 - License: MIT (see `reolink_aio/LICENSE`).

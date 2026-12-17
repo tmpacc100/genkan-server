@@ -24,9 +24,9 @@ from zipfile import ZipFile
 import aiohttp
 from aiortsp.rtsp.connection import RTSPConnection  # type: ignore
 from aiortsp.rtsp.errors import RTSPError  # type: ignore
-from orjson import JSONDecodeError  # pylint: disable=no-name-in-module
-from orjson import dumps as json_dumps  # pylint: disable=no-name-in-module
-from orjson import loads as json_loads  # pylint: disable=no-name-in-module
+from ._json import JSONDecodeError  # genkan: stdlib, not orjson (see reolink_aio/_json.py)
+from ._json import dumps as json_dumps  # genkan: stdlib, not orjson (see reolink_aio/_json.py)
+from ._json import loads as json_loads  # genkan: stdlib, not orjson (see reolink_aio/_json.py)
 
 from . import templates, typings
 from .baichuan import AI_DETECTS as AI_DETECTS_BC
