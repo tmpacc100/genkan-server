@@ -3,6 +3,7 @@ README.md
 setup.cfg
 setup.py
 reolink_aio/__init__.py
+reolink_aio/_json.py
 reolink_aio/api.py
 reolink_aio/const.py
 reolink_aio/enums.py

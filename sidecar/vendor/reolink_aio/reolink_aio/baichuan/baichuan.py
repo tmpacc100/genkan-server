@@ -14,8 +14,8 @@ from typing import TYPE_CHECKING, Any, Coroutine, Literal, overload
 from xml.etree import ElementTree as XML
 
 from Cryptodome.Cipher import AES
-from orjson import JSONDecodeError  # pylint: disable=no-name-in-module
-from orjson import loads as json_loads  # pylint: disable=no-name-in-module
+from .._json import JSONDecodeError  # genkan: stdlib, not orjson (see reolink_aio/_json.py)
+from .._json import loads as json_loads  # genkan: stdlib, not orjson (see reolink_aio/_json.py)
 
 from ..const import (
     AI_DETECT_CONVERSION,
