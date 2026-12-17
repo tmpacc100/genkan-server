@@ -64,6 +64,7 @@ jobs:
             # as a failed run (every merge to main of an already-tested tree used to show a red X).
             { echo "target=skip"; echo "label=none"; } >> "$GITHUB_OUTPUT"
             echo "Skipped: this tree already passed in $url" >> "$GITHUB_STEP_SUMMARY"
+            bash tools/ci_kit/route_event.sh skip "" "already=$url" || true
             exit 0
           fi
           counts=$(bash tools/ci_kit/queue_counts.sh)
@@ -73,6 +74,8 @@ jobs:
           { echo "target=$target"; echo "label=$label"; } >> "$GITHUB_OUTPUT"
           { echo "route: **$target** ($counts)"; echo; sed 's/^/    /' route.log; } >> "$GITHUB_STEP_SUMMARY"
           cat route.log
+          # the decision also goes into this machine's queue log (~/ci-kit/events.jsonl: `devq log`)
+          bash tools/ci_kit/route_event.sh "$target" route.log "counts=$counts" || true
 
   gate:
     needs: route
