@@ -27,7 +27,7 @@
 #      there (neither red nor green) and watchdog.sh cancels and re-dispatches it every ~20 min, so the order
 #      above is tried again until a machine takes it (user decision 2026-11-27: repeat the loop, never give up)
 # A machine is unusable when its heartbeat is missing / older than 10 min, its runner isn't running, or it is
-# idle for us but busy with other work (CPU idle < 15%).
+# idle for us but busy with other work (CPU idle < 15%; not when it publishes its queue, which counts that load).
 #
 # ETA mode (2026-12-07; by measured start since 2026-12-12): when every usable machine also publishes its queue
 # numbers (M1_QUEUE / M5_QUEUE), they decide instead of the fixed order:
@@ -51,7 +51,13 @@ GH_DOWN_TTL=${GH_DOWN_TTL:-86400} # retry GitHub-hosted a day after it last refu
 # runs routed to GitHub on a stale 24 h mark failed to start). watchdog.sh refreshes the mark on every refusal.
 GH_DOWN_TTL_BILLING=${GH_DOWN_TTL_BILLING:-259200}
 
-usable() { # $1 = name, $2 = heartbeat; returns 0 when usable, logs the reason to stderr either way
+eta_fields() { # queue variable -> "start free_mb tickets est runs" when fresh (est/runs 0 when not published)
+  local ts d f t e n
+  read -r ts d f t e n _ <<<"$1"
+  [[ "${ts:-}" =~ ^[0-9]+$ && "${d:-}" =~ ^[0-9]+$ && "${t:-}" =~ ^[0-9]+$ ]] && [ $((now - ts)) -le 600 ] &&
+    echo "$d ${f:-0} $t ${e:-0} ${n:-0}"
+}
+usable() { # $1 = name, $2 = heartbeat[, $3 = its queue variable]; returns 0 when usable, logs the reason either way
   local name=$1 ts load ncpu up busy idle age
   read -r ts load ncpu up busy idle _ <<<"$2"
   if ! [[ "${ts:-}" =~ ^[0-9]+$ && "${ncpu:-}" =~ ^[0-9]+$ ]]; then
@@ -61,6 +67,12 @@ usable() { # $1 = name, $2 = heartbeat; returns 0 when usable, logs the reason t
   if [ "$age" -gt 600 ]; then echo "$name: heartbeat is ${age}s old" >&2; return 1; fi
   if [ "${up:-0}" != 1 ]; then echo "$name: runner not running" >&2; return 1; fi
   # A CI run of our own keeps the CPU busy too; only an idle runner on a loaded machine means other work.
+  # A machine that publishes its queue answers "when would it start here" counting the cores busy outside the
+  # queue itself: its CPU idle says nothing more. On 2026-12-18 the M5 said "start in 9 s" and was skipped as
+  # "overloaded" (idle 0 %, its own queue jobs), and 14 runs queued on the M1, which said 738 s.
+  if [ -n "${3:-}" ] && [ -n "$(eta_fields "$3")" ]; then
+    echo "$name: usable: age=${age}s cpu idle=${idle:-?}% cores=$ncpu busy=$busy (its queue plans around the load)" >&2; return 0
+  fi
   if [ "${busy:-0}" != 1 ] && [[ "${idle:-}" =~ ^[0-9]+$ ]] && [ "$idle" -lt 15 ]; then
     echo "$name: overloaded: cpu idle=${idle}% load5=$load cores=$ncpu" >&2; return 1
   fi
@@ -74,11 +86,11 @@ runs() { # $1 = API count (may be empty), $2 = heartbeat -> number of runs on th
   echo "${busy:-0}"
 }
 
-state() { # $1 = name, $2 = heartbeat, $3 = API count -> prints the run count, or -1 when unusable
-  if usable "$1" "$2"; then runs "$3" "$2"; else echo -1; fi
+state() { # $1 = name, $2 = heartbeat, $3 = API count, $4 = queue variable -> prints the run count, or -1 when unusable
+  if usable "$1" "$2" "${4:-}"; then runs "$3" "$2"; else echo -1; fi
 }
-n_m1=$(state M1 "${STATUS:-}" "${M1_RUNS:-}")
-n_m5=$(state M5 "${M5_STATUS:-}" "${M5_RUNS:-}")
+n_m1=$(state M1 "${STATUS:-}" "${M1_RUNS:-}" "${M1_QUEUE:-}")
+n_m5=$(state M5 "${M5_STATUS:-}" "${M5_RUNS:-}" "${M5_QUEUE:-}")
 echo "runs: m1=$n_m1 m5=$n_m5 (-1 = unusable)" >&2
 
 gh_ok=1
@@ -96,12 +108,6 @@ shortest() { # args: "name count" pairs -> echoes the usable one with the fewest
     if [ "$n" -ge 0 ] && { [ -z "$best" ] || [ "$n" -lt "$best_n" ]; }; then best=$k; best_n=$n; fi
   done
   echo "$best"
-}
-eta_fields() { # queue variable -> "start free_mb tickets est runs" when fresh (est/runs 0 when not published)
-  local ts d f t e n
-  read -r ts d f t e n _ <<<"$1"
-  [[ "${ts:-}" =~ ^[0-9]+$ && "${d:-}" =~ ^[0-9]+$ && "${t:-}" =~ ^[0-9]+$ ]] && [ $((now - ts)) -le 600 ] &&
-    echo "$d ${f:-0} $t ${e:-0} ${n:-0}"
 }
 finish() { # name runs queue-var speed penalty -> "<predicted finish s> <predicted start s>"
   local start free tickets est n extra job

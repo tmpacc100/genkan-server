@@ -59,6 +59,8 @@ t m5     STATUS="$busy40" M5_STATUS="$up" M1_QUEUE="$q5m_slow" M5_QUEUE="$q0" M1
 t m1     STATUS="$up" M5_STATUS="$up" M1_QUEUE="$q0" M5_QUEUE="$q0" M1_RUNS=0 M5_RUNS=0          # both idle: M1
 t m5     STATUS="$busy40" M5_STATUS="$up" M1_QUEUE="$q30m" M5_QUEUE="$q0" M1_RUNS=2 M5_RUNS=0 GH_HOSTED="$ghdown"
 t m5     STATUS="$busy40" M5_STATUS="$up" M1_QUEUE="$q5m" M5_QUEUE="$q0" M1_RUNS=1 M5_RUNS=0     # M1 in 5 min, M5 idle: M5
+t m5     STATUS="$busy40" M5_STATUS="$loaded" M1_QUEUE="$q20m" M5_QUEUE="$q0" M1_RUNS=1 M5_RUNS=0 GH_HOSTED="$ghdown" # 2026-12-18: CPU taken by its queue jobs, queue says now: M5
+t m1     STATUS="$busy40" M5_STATUS="$loaded" M1_QUEUE="$q20m" M5_QUEUE="$qold" M1_RUNS=1 M5_RUNS=0 GH_HOSTED="$ghdown" # stale queue: the CPU rule still applies
 t m1     STATUS="$busy40" M5_STATUS="$up" M1_QUEUE="$q5m" M5_QUEUE="$q0" M1_RUNS=1 M5_RUNS=0 M5_PENALTY=900 # the old weight
 t github STATUS="$busy40" M5_STATUS="$m5busy" M1_QUEUE="$q30m" M5_QUEUE="$q20m" M1_RUNS=2 M5_RUNS=1 # late: GH
 t m5     STATUS="$busy40" M5_STATUS="$m5busy" M1_QUEUE="$q30m" M5_QUEUE="$q20m" M1_RUNS=2 M5_RUNS=1 GH_HOSTED="$ghdown"
@@ -66,7 +68,7 @@ t m5     STATUS="$busy40" M5_STATUS="$up" M1_QUEUE="$q5m" M5_QUEUE="$q0" M1_RUNS
 t m5     STATUS="$busy40" M5_STATUS="$up" M1_QUEUE="$q5m" M5_QUEUE="$q0" M1_RUNS=4 M5_RUNS=0 GH_HOSTED="$ghdown"
 t m1     STATUS="$up" M5_STATUS="$up" M1_QUEUE="$q0" M1_RUNS=1 M5_RUNS=0                           # M5 unknown: fixed
 t m1     STATUS="$up" M5_STATUS="$up" M1_QUEUE="$q0" M5_QUEUE="$qold" M1_RUNS=1 M5_RUNS=0          # stale: fixed
-t m1     STATUS="$busy40" M5_STATUS="$loaded" M1_QUEUE="$q30m" M5_QUEUE="$q0" M1_RUNS=2 M5_RUNS=0 GH_HOSTED="$ghdown"
+t m5     STATUS="$busy40" M5_STATUS="$loaded" M1_QUEUE="$q30m" M5_QUEUE="$q0" M1_RUNS=2 M5_RUNS=0 GH_HOSTED="$ghdown" # its queue counts the load (was m1 before 2026-12-18)
 # measured start (2026-12-12): the M1 keeps a run it can start within 2 min, even though the M5 would finish sooner;
 # past that the earliest finish wins; a run GitHub already sent to the M1 counts as one job time
 m1_100="$((NOW - 60)) 100 6000 1 700 5"; m1_130="$((NOW - 60)) 130 6000 1 700 5"; m5_fast="$((NOW - 60)) 0 9000 0 400 5"
